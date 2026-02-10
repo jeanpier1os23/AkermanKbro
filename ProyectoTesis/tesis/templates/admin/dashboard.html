@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Panel de Administración{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        <div class="card-header bg-danger text-white">
+            <h3 class="mb-0">
+                <i class="fas fa-user-shield"></i> Panel de Administración - FIEMEC
+            </h3>
+            <p class="mb-0">Solo personal autorizado</p>
+        </div>
+        
+        <div class="card-body">
+            <!-- Estadísticas de administración -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center bg-primary text-white">
+                        <div class="card-body">
+                            <h5>Total Usuarios</h5>
+                            <h2 class="display-4">{{ total_usuarios }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-success text-white">
+                        <div class="card-body">
+                            <h5>Técnicos</h5>
+                            <h2 class="display-4">{{ total_tecnicos }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-warning text-white">
+                        <div class="card-body">
+                            <h5>Administradores</h5>
+                            <h2 class="display-4">{{ total_admins }}</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center bg-info text-white">
+                        <div class="card-body">
+                            <h5>Usuarios Activos</h5>
+                            <h2 class="display-4">{{ total_usuarios }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Herramientas de administración -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-tools"></i> Herramientas de Administración</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-3">
+                                    <a href="{% url 'admin_usuario_list' %}" class="btn btn-outline-primary btn-lg w-100 h-100">
+                                        <i class="fas fa-users fa-3x mb-3"></i><br>
+                                        Gestión de Usuarios
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <a href="/admin/" target="_blank" class="btn btn-outline-success btn-lg w-100 h-100">
+                                        <i class="fas fa-cogs fa-3x mb-3"></i><br>
+                                        Django Admin
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <a href="{% url 'validacion_piloto' %}" class="btn btn-outline-warning btn-lg w-100 h-100">
+                                        <i class="fas fa-chart-line fa-3x mb-3"></i><br>
+                                        Reportes y Métricas
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <button class="btn btn-outline-danger btn-lg w-100 h-100" 
+                                            onclick="alert('Funcionalidad en desarrollo')">
+                                        <i class="fas fa-database fa-3x mb-3"></i><br>
+                                        Backup Sistema
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enlaces rápidos -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-link"></i> Enlaces Rápidos</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                <a href="/admin/auth/user/" target="_blank" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-user-edit"></i> Administrar Usuarios (Django Admin)
+                                </a>
+                                <a href="/admin/auth/group/" target="_blank" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-user-tag"></i> Administrar Grupos
+                                </a>
+                                <a href="{% url 'dashboard_predictivo' %}" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-chart-line"></i> Dashboard Predictivo
+                                </a>
+                                <a href="{% url 'basedatos_list' %}" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-database"></i> Base de Datos
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-info-circle"></i> Información del Sistema</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Sistema:</th>
+                                    <td>Mantenimiento Predictivo FIEMEC</td>
+                                </tr>
+                                <tr>
+                                    <th>Versión:</th>
+                                    <td>1.0.0</td>
+                                </tr>
+                                <tr>
+                                    <th>Base de Datos:</th>
+                                    <td>PostgreSQL</td>
+                                </tr>
+                                <tr>
+                                    <th>Framework:</th>
+                                    <td>Django 4.2+</td>
+                                </tr>
+                                <tr>
+                                    <th>Modelo IA:</th>
+                                    <td>Random Forest</td>
+                                </tr>
+                                <tr>
+                                    <th>Precisión:</th>
+                                    <td>97.91%</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Acciones administrativas -->
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-dark text-white">
+                            <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Acciones Administrativas (Con Precaución)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-exclamation-circle"></i> Advertencia:</h6>
+                                <p class="mb-0">
+                                    Las siguientes acciones afectan el funcionamiento del sistema. 
+                                    Úsalas con responsabilidad y asegúrate de tener permisos adecuados.
+                                </p>
+                            </div>
+                            
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-3">
+                                    <button class="btn btn-outline-warning w-100" 
+                                            onclick="if(confirm('¿Reiniciar cache del sistema?')) alert('Cache reiniciado (simulado)')">
+                                        <i class="fas fa-sync-alt"></i> Reiniciar Cache
+                                    </button>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <button class="btn btn-outline-info w-100" 
+                                            onclick="alert('Logs del sistema descargados (simulado)')">
+                                        <i class="fas fa-download"></i> Descargar Logs
+                                    </button>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <button class="btn btn-outline-danger w-100" 
+                                            onclick="if(confirm('¿ESTÁS SEGURO? Esta acción no se puede deshacer.')) alert('Sistema optimizado (simulado)')">
+                                        <i class="fas fa-magic"></i> Optimizar Sistema
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-footer text-center">
+            <small class="text-muted">
+                <i class="fas fa-shield-alt"></i>
+                Acceso restringido a administradores autorizados | Último acceso: {% now "d/m/Y H:i" %}
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}

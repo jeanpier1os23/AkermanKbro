@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block page_icon %}<i class="fas fa-tachometer-alt"></i>{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}
+    {% if es_admin %}
+        Panel de Administración
+    {% elif es_tecnico %}
+        Panel de Mantenimiento
+    {% else %}
+        Panel de Usuario
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Tarjetas de bienvenida según rol -->
+    <div class="col-md-12 mb-4">
+        <div class="card 
+            {% if es_admin %}bg-danger text-white
+            {% elif es_tecnico %}bg-warning text-dark
+            {% else %}bg-info text-white{% endif %}">
+            <div class="card-body text-center">
+                <h2 class="mb-3">
+                    {% if es_admin %}
+                        <i class="fas fa-user-shield fa-2x"></i><br>
+                        Bienvenido Administrador
+                    {% elif es_tecnico %}
+                        <i class="fas fa-tools fa-2x"></i><br>
+                        Bienvenido Técnico de Mantenimiento
+                    {% else %}
+                        <i class="fas fa-user fa-2x"></i><br>
+                        Bienvenido Usuario
+                    {% endif %}
+                </h2>
+                <p class="lead">
+                    {% if es_admin %}
+                        Tienes acceso completo al sistema
+                    {% elif es_tecnico %}
+                        Acceso a mantenimiento y predicción
+                    {% else %}
+                        Acceso básico al sistema
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas generales -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Pedidos</h5>
+                <h2 class="display-6 text-primary">{{ total_pedidos }}</h2>
+                <p class="card-text">Registrados en sistema</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Ventas Totales</h5>
+                <h2 class="display-6 text-success">S/ {{ ventas_totales|floatformat:2 }}</h2>
+                <p class="card-text">Ingresos totales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Promedio Venta</h5>
+                <h2 class="display-6 text-info">S/ {{ promedio_venta|floatformat:2 }}</h2>
+                <p class="card-text">Por pedido</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Clientes Únicos</h5>
+                <h2 class="display-6 text-warning">{{ clientes_unicos }}</h2>
+                <p class="card-text">Clientes diferentes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Acciones por rol -->
+<div class="row">
+    {% if es_tecnico or es_admin %}
+    <!-- Panel para Técnicos -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-tools"></i> Herramientas de Mantenimiento</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'basedatos_list' %}" class="btn btn-outline-primary btn-lg w-100">
+                            <i class="fas fa-database fa-2x mb-2"></i><br>
+                            Base de Datos
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'predictor' %}" class="btn btn-outline-success btn-lg w-100">
+                            <i class="fas fa-robot fa-2x mb-2"></i><br>
+                            Predictor IA
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if es_admin %}
+    <!-- Panel para Administradores -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-user-shield"></i> Herramientas de Administración</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-danger btn-lg w-100">
+                            <i class="fas fa-chart-bar fa-2x mb-2"></i><br>
+                            Panel Admin
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'admin_usuario_list' %}" class="btn btn-outline-dark btn-lg w-100">
+                            <i class="fas fa-users fa-2x mb-2"></i><br>
+                            Usuarios
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Últimos pedidos -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Últimos Pedidos Registrados</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Producto</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pedido in ultimos_pedidos %}
+                            <tr>
+                                <td>{{ pedido.id_pedido }}</td>
+                                <td>{{ pedido.fecha_compra }}</td>
+                                <td>{{ pedido.cliente }}</td>
+                                <td>{{ pedido.producto }}</td>
+                                <td>S/ {{ pedido.total_pagar }}</td>
+                                <td>
+                                    {% if pedido.estado_pedido == 'Completado' %}
+                                    <span class="badge bg-success">{{ pedido.estado_pedido }}</span>
+                                    {% elif pedido.estado_pedido == 'Pendiente' %}
+                                    <span class="badge bg-warning">{{ pedido.estado_pedido }}</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">{{ pedido.estado_pedido }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">No hay pedidos registrados</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

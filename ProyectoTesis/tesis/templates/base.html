@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Tesis - {% if es_admin %}Admin{% elif es_tecnico %}Técnico{% else %}Usuario{% endif %}{% endblock %}</title>
+    
+    {% load django_bootstrap5 %}
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+        
+        .navbar {
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        
+        .user-role-badge {
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+        
+        .admin-menu {
+            background-color: #dc3545 !important;
+        }
+        
+        .tecnico-menu {
+            background-color: #ffc107 !important;
+            color: #000 !important;
+        }
+        
+        .card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="fas fa-university"></i> Sistema de Tesis
+                {% if es_admin %}
+                <span class="badge bg-danger user-role-badge">Admin</span>
+                {% elif es_tecnico %}
+                <span class="badge bg-warning text-dark user-role-badge">Técnico</span>
+                {% endif %}
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        
+                        {% if user.is_authenticated %}
+                        <!-- Mostrar logout en móviles -->
+                        <div class="d-lg-none mt-2">
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-light w-100">
+                                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Menú para Técnicos -->
+                        {% if es_tecnico or es_admin %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-tools"></i> Mantenimiento
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'basedatos_list' %}">
+                                    <i class="fas fa-database"></i> Base de Datos
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'predictor' %}">
+                                    <i class="fas fa-robot"></i> Predictor IA
+                                </a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+                        
+                        <!-- Menú de Gestión de Usuarios (Admin y Técnico) -->
+                        <!-- En la sección del menú: -->
+                        {% if es_admin or es_tecnico %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle 
+                                {% if es_admin %}admin-menu{% else %}tecnico-menu{% endif %}" 
+                                href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-users"></i> Gestión de Usuarios
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'gestion_usuarios' %}">
+                                    <i class="fas fa-list"></i> Lista de Usuarios
+                                </a></li>
+                                {% if es_admin %}
+                                <li><a class="dropdown-item" href="{% url 'admin_usuario_create' %}">
+                                    <i class="fas fa-user-plus"></i> Crear Nuevo Usuario
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'admin_dashboard' %}">
+                                    <i class="fas fa-chart-bar"></i> Panel Admin
+                                </a></li>
+                                {% else %}
+                                <li><a class="dropdown-item" href="{% url 'tecnico_usuario_create' %}">
+                                    <i class="fas fa-user-plus"></i> Crear Nuevo Usuario
+                                </a></li>
+                                {% endif %}
+                            </ul>
+                        </li>
+                        {% endif %}
+                        
+                        <!-- Menú para Administradores (Solo Admin) -->
+                        {% if es_admin %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle admin-menu" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-cogs"></i> Administración
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'admin_dashboard' %}">
+                                    <i class="fas fa-chart-bar"></i> Panel Admin
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'admin_usuario_list' %}">
+                                    <i class="fas fa-users"></i> Usuarios (Admin)
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/admin/" target="_blank">
+                                    <i class="fas fa-user-shield"></i> Django Admin
+                                </a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+                        
+                        <!-- Menú de usuario -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'perfil' %}">
+                                    <i class="fas fa-id-card"></i> Mi Perfil
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'cambiar_password' %}">
+                                    <i class="fas fa-key"></i> Cambiar Contraseña
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <!-- Formulario para logout (POST) -->
+                                    <form method="post" action="{% url 'logout' %}" class="dropdown-item p-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-link text-dark p-0 w-100 text-start" 
+                                                style="background: none; border: none; text-decoration: none;">
+                                            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">
+                                <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <div class="container">
+        <div class="main-container">
+            <!-- Mensajes -->
+            {% bootstrap_messages %}
+            
+            <!-- Título de la página -->
+            {% block page_header %}
+            <div class="mb-4">
+                <h1 class="display-5 fw-bold text-primary">
+                    {% block page_icon %}{% endblock %}
+                    {% block page_title %}{% endblock %}
+                </h1>
+                <p class="text-muted">
+                    {% block page_subtitle %}{% endblock %}
+                </p>
+            </div>
+            {% endblock %}
+            
+            <!-- Contenido específico de cada página -->
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-white mt-4">
+        <div class="container">
+            <p class="mb-0">
+                <small>
+                    Sistema de Tesis &copy; {% now "Y" %} 
+                    | 
+                    {% if user.is_authenticated %}
+                        Conectado como: {{ user.username }}
+                        {% if es_admin %}
+                            (Administrador)
+                        {% elif es_tecnico %}
+                            (Técnico)
+                        {% else %}
+                            (Usuario)
+                        {% endif %}
+                    {% else %}
+                        No autenticado
+                    {% endif %}
+                </small>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts adicionales -->
+    <script>
+        // Actualizar el título de la página con el rol
+        document.addEventListener('DOMContentLoaded', function() {
+            const title = document.title;
+            const role = "{% if es_admin %}Admin{% elif es_tecnico %}Técnico{% else %}Usuario{% endif %}";
+            document.title = title.replace('{% if es_admin %}Admin{% elif es_tecnico %}Técnico{% else %}Usuario{% endif %}', role);
+        });
+    </script>
+</body>
+</html>

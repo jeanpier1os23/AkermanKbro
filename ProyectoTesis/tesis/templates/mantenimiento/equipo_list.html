@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Equipos - Mantenimiento Predictivo{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0"><i class="fas fa-industry"></i> Gestión de Equipos</h3>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <h4><i class="fas fa-tools"></i> {{ mensaje }}</h4>
+                <p class="mb-0">
+                    Este módulo está actualmente en desarrollo. Próximamente podrás:
+                </p>
+                <ul>
+                    <li>Registrar nuevos equipos electromecánicos</li>
+                    <li>Gestionar sensores y dispositivos IoT</li>
+                    <li>Monitorear estado en tiempo real</li>
+                    <li>Visualizar métricas de desempeño</li>
+                </ul>
+            </div>
+            
+            <div class="text-center py-5">
+                <i class="fas fa-cogs fa-5x text-primary mb-4"></i>
+                <h3>Módulo en Construcción</h3>
+                <p class="text-muted">
+                    Estamos trabajando en el sistema completo de gestión de equipos para FIEMEC
+                </p>
+                
+                <div class="mt-4">
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Volver al Dashboard
+                    </a>
+                    <a href="{% url 'predictor' %}" class="btn btn-success">
+                        <i class="fas fa-robot"></i> Ir al Predictor IA
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
